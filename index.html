@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uma mensagem especial 💌</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(135deg, #1a0a12 0%, #2d0f20 50%, #1a0a12 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes pulse      { 0%,100%{transform:scale(1)}          50%{transform:scale(1.1)} }
+  @keyframes bounce     { 0%,100%{transform:translateY(0)}     50%{transform:translateY(-10px)} }
+  @keyframes float-up   { 0%{transform:translateY(0) scale(1); opacity:1} 100%{transform:translateY(-140px) scale(1.3); opacity:0} }
+  @keyframes fade-in    { from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:translateY(0)} }
+  @keyframes glow-pulse { 0%,100%{box-shadow:0 0 20px rgba(212,83,126,0.4)} 50%{box-shadow:0 0 40px rgba(212,83,126,0.7)} }
+  @keyframes shimmer    { 0%{background-position:200% center} 100%{background-position:-200% center} }
+
+  .floating-emoji {
+    position: fixed; pointer-events: none; z-index: 999;
+    animation: float-up 2.2s ease-out forwards;
+  }
+
+  /* ── WRAPPER ── */
+  .wrapper { width: 100%; max-width: 460px; animation: fade-in 0.5s ease; }
+
+  .screen { display: none; flex-direction: column; align-items: center; text-align: center; }
+  .screen.active { display: flex; animation: fade-in 0.4s ease; }
+
+  /* ── CARD BASE ── */
+  .card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 28px;
+    padding: 2.5rem 2rem;
+    width: 100%;
+  }
+
+  /* ── PILL TAG ── */
+  .pill {
+    display: inline-block;
+    background: rgba(212,83,126,0.2);
+    color: #f0a0c0;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; border-radius: 20px;
+    padding: 5px 14px; margin-bottom: 1.5rem;
+    border: 1px solid rgba(212,83,126,0.3);
+  }
+
+  /* ── TYPOGRAPHY ── */
+  h1 {
+    font-size: 26px; font-weight: 700;
+    color: #fff; line-height: 1.3;
+    margin-bottom: 0.75rem;
+  }
+  h2 {
+    font-size: 21px; font-weight: 700;
+    color: #fff; line-height: 1.35;
+    margin-bottom: 0.5rem;
+  }
+  .subtitle {
+    font-size: 14px; color: rgba(255,255,255,0.5);
+    margin-bottom: 1.75rem; line-height: 1.5;
+  }
+
+  /* ── BIG EMOJI ── */
+  .hero-emoji { font-size: 56px; margin-bottom: 1.25rem; animation: bounce 2s ease infinite; display: block; }
+  .confetti-row { font-size: 22px; letter-spacing: 6px; margin-bottom: 1rem; animation: bounce 1.2s ease infinite; display: block; }
+
+  /* ── DIVIDER ── */
+  .divider { width: 40px; height: 2px; background: rgba(212,83,126,0.4); border-radius: 2px; margin: 0 auto 1.75rem; }
+
+  /* ── INTRO CARDS ── */
+  .intro-cards { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-bottom: 1.75rem; }
+  .intro-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 14px 16px;
+    display: flex; align-items: flex-start; gap: 12px; text-align: left;
+  }
+  .intro-card-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; animation: pulse 2.5s infinite; }
+  .intro-card-text { font-size: 14px; color: rgba(255,255,255,0.75); line-height: 1.6; }
+  .intro-card-text strong { color: #f9c0d8; font-weight: 600; }
+  .intro-footer { font-size: 13px; color: rgba(255,255,255,0.35); margin-bottom: 1.5rem; }
+
+  /* ── BUTTONS ── */
+  .btn-primary {
+    background: linear-gradient(135deg, #d4537e, #b8365f);
+    color: #fff; border: none; border-radius: 14px;
+    padding: 15px 36px; font-size: 16px; font-weight: 600;
+    cursor: pointer; width: 100%; letter-spacing: 0.01em;
+    animation: glow-pulse 2.5s infinite;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.9; animation: none; }
+  .btn-primary:disabled { opacity: 0.35; pointer-events: none; animation: none; }
+
+  /* ── MSG BOX ── */
+  .msg-box {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-left: 3px solid #d4537e;
+    border-radius: 16px;
+    padding: 1.5rem 1.75rem;
+    font-size: 15.5px; line-height: 1.85;
+    color: rgba(255,255,255,0.85);
+    width: 100%; text-align: left; margin-bottom: 1.75rem;
+  }
+  .msg-box strong { color: #f9c0d8; }
+  .msg-cta {
+    display: block; margin-top: 1rem; padding-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 14px; font-weight: 600; color: #d4537e; text-align: center;
+  }
+
+  /* ── BTN GAME AREA ── */
+  .btn-game-area { position: relative; width: 100%; height: 150px; margin-bottom: 0.75rem; }
+  #btn-yes {
+    background: linear-gradient(135deg, #d4537e, #b8365f);
+    color: #fff; border: none; border-radius: 14px;
+    padding: 14px 44px; font-size: 16px; font-weight: 600;
+    cursor: pointer; position: absolute;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    white-space: nowrap; animation: glow-pulse 2.5s infinite;
+  }
+  #btn-yes:hover { opacity: 0.9; animation: none; }
+  #btn-no {
+    background: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.4);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: 12px 24px; font-size: 14px;
+    cursor: pointer; position: absolute; top: 0; left: 0;
+    user-select: none; transition: none; white-space: nowrap;
+  }
+  .counter-label { font-size: 13px; color: rgba(255,255,255,0.35); min-height: 18px; }
+  .hint-label { font-size: 13px; color: #f0a0c0; min-height: 18px; font-style: italic; opacity: 0; transition: opacity 0.8s; }
+  .hint-label.visible { opacity: 1; }
+
+  /* ── TICKET ── */
+  .ticket {
+    background: rgba(255,255,255,0.05);
+    border: 1px dashed rgba(212,83,126,0.4);
+    border-radius: 16px; padding: 1.25rem 1.5rem; width: 100%; text-align: left;
+    margin-top: 1rem;
+  }
+  .ticket-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .ticket-row:last-child { border-bottom: none; }
+  .ticket-label { color: rgba(255,255,255,0.35); font-size: 13px; }
+  .ticket-val { font-weight: 600; color: #fff; }
+  .status-ok { color: #4ade80; }
+
+  /* ── DATE CARDS ── */
+  .date-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-bottom: 1.5rem; margin-top: 0.5rem; }
+  .date-card {
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 16px 10px;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 6px; cursor: pointer; text-align: center;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .date-card:hover { background: rgba(212,83,126,0.12); border-color: rgba(212,83,126,0.4); }
+  .date-card.selected { background: rgba(212,83,126,0.18); border-color: #d4537e; }
+  .dc-icon { font-size: 26px; animation: pulse 2.2s infinite; }
+  .dc-title { font-size: 13px; font-weight: 600; color: #fff; line-height: 1.3; }
+  .dc-sub { font-size: 11px; color: rgba(255,255,255,0.4); line-height: 1.4; }
+
+  /* ── CONTACT NOTE ── */
+  .contact-note { font-size: 13px; color: rgba(255,255,255,0.3); margin-top: 0.75rem; }
+  .notif-ok { font-size: 13px; color: #4ade80; margin-top: 0.5rem; display: none; }
+  .sub { font-size: 15px; color: rgba(255,255,255,0.6); line-height: 1.7; max-width: 360px; margin-bottom: 0; }
+</style>
+</head>
+<body>
+<div id="floaters"></div>
+<div class="wrapper">
+
+  <!-- INTRO -->
+  <div id="intro-screen" class="screen active card">
+    <span class="hero-emoji">💌</span>
+    <span class="pill">mensagem especial</span>
+    <h1><span class="nome-ela">Você</span>,<br>tem uma mensagem<br>esperando por você!</h1>
+    <div class="divider"></div>
+    <div class="intro-cards">
+      <div class="intro-card">
+        <div class="intro-card-icon">👀</div>
+        <div class="intro-card-text">
+          O <strong class="nome-ele">Ele</strong> (eu, prazer rsrs) te viu — e olha, não deu pra fingir que não notou não.
+        </div>
+      </div>
+      <div class="intro-card">
+        <div class="intro-card-icon">✨</div>
+        <div class="intro-card-text">
+          Seu jeito, aquela presença — ficou na cabeça. Tentei ignorar, mas não rolou.
+        </div>
+      </div>
+      <div class="intro-card">
+        <div class="intro-card-icon">🥺</div>
+        <div class="intro-card-text">
+          Então juntei coragem (e um frio na barriga bem característico) e fiz isso aqui. É pra você, <strong class="nome-ela">Você</strong>.
+        </div>
+      </div>
+    </div>
+    <p class="intro-footer">Aperta o botão. Prometo que você não vai se arrepender! 😉</p>
+    <button class="btn-primary" onclick="showGame()">Ver a Mensagem 💕</button>
+  </div>
+
+  <!-- GAME -->
+  <div id="game-screen" class="screen card">
+    <span class="pill">a pergunta</span>
+    <span class="hero-emoji">🥺</span>
+    <h2><span class="nome-ela">Você</span>, preciso te falar uma coisa.</h2>
+    <p class="subtitle">Respira fundo e lê com calma 💕</p>
+    <div class="msg-box">
+      Olha, seu sorriso já chama atenção sozinho — mas é a sua energia que me intriga. Tem algo no jeito que você é que me fez querer chegar mais perto.<br><br>
+      Sem enrolar: <strong class="nome-ela">Você</strong>, você gostaria de sair comigo qualquer dia, tomar alguma coisa, quem sabe? 🌹
+      <span class="msg-cta">O que você responde? 👇</span>
+    </div>
+    <div class="btn-game-area" id="btn-area">
+      <button id="btn-no" onmouseenter="runAway()" onclick="runAway()">Não 🙈</button>
+      <button id="btn-yes" onclick="showSuccess()">Sim, eu topo! 💖</button>
+    </div>
+    <span class="counter-label" id="counter-label"></span>
+    <span class="hint-label" id="hint-label">psst... o "não" não vai parar quieto por aqui 👀</span>
+  </div>
+
+  <!-- SUCCESS -->
+  <div id="success-screen" class="screen card">
+    <span class="confetti-row">🎉🎊🎉🎊🎉</span>
+    <span class="hero-emoji">💘</span>
+    <h1>Parabéns, <span class="nome-ela">Você</span>! 🎉</h1>
+    <p class="sub">Você conseguiu um tempo valioso do <span class="nome-ele">Ele</span>, não perde por esperar! 💌</p>
+    <div class="ticket">
+      <div class="ticket-row"><span class="ticket-label">Admirada</span><span class="ticket-val nome-ela">Você</span></div>
+      <div class="ticket-row"><span class="ticket-label">Admirador</span><span class="ticket-val nome-ele">Ele</span></div>
+      <div class="ticket-row"><span class="ticket-label">Destino</span><span class="ticket-val">Um lugar incrível ✨</span></div>
+      <div class="ticket-row"><span class="ticket-label">Status</span><span class="ticket-val status-ok">Confirmado 🟢</span></div>
+    </div>
+    <button class="btn-primary" style="margin-top:1.5rem" onclick="showDatePicker()">Veja algumas opções de Destinos 👇</button>
+  </div>
+
+  <!-- DATE PICKER -->
+  <div id="datepicker-screen" class="screen card">
+    <span class="pill">o encontro</span>
+    <span class="hero-emoji">🗓️</span>
+    <h2>O que você mais curtiria?</h2>
+    <p class="subtitle">Escolha o que mais combina com você 💕</p>
+    <div class="date-options">
+      <button class="date-card" onclick="selectDate(this,'cafe')">
+        <span class="dc-icon">☕</span>
+        <span class="dc-title">Café ou Sorveteria</span>
+        <span class="dc-sub">Relaxado, sem pressa, boa conversa</span>
+      </button>
+      <button class="date-card" onclick="selectDate(this,'bar')">
+        <span class="dc-icon">🍻</span>
+        <span class="dc-title">Bar ou Boteco</span>
+        <span class="dc-sub">Descontraído, petisco e papo solto</span>
+      </button>
+      <button class="date-card" onclick="selectDate(this,'jantar')">
+        <span class="dc-icon">🍝</span>
+        <span class="dc-title">Jantar</span>
+        <span class="dc-sub">Restaurante gostoso, mais intimista</span>
+      </button>
+      <button class="date-card" onclick="selectDate(this,'passeio')">
+        <span class="dc-icon">🌳🏛️</span>
+        <span class="dc-title">Passeio ou Museu</span>
+        <span class="dc-sub">Parque, orla, museu — sem destino fixo</span>
+      </button>
+      <button class="date-card" onclick="selectDate(this,'cinema')">
+        <span class="dc-icon">🎬</span>
+        <span class="dc-title">Cinema</span>
+        <span class="dc-sub">Filme e depois bate-papo sobre ele</span>
+      </button>
+      <button class="date-card" onclick="selectDate(this,'surpresa')">
+        <span class="dc-icon">🎁</span>
+        <span class="dc-title">Surpresa</span>
+        <span class="dc-sub">Confia — você vai se surpreender</span>
+      </button>
+    </div>
+    <button class="btn-primary" id="btn-confirmar" disabled onclick="confirmDate()">Confirmar escolha 💕</button>
+  </div>
+
+  <!-- FINAL -->
+  <div id="final-screen" class="screen card">
+    <span class="confetti-row">✨💖✨💖✨</span>
+    <span class="hero-emoji" id="final-emoji">☕</span>
+    <h1 id="final-title">Ótima escolha!</h1>
+    <p class="sub" id="final-sub"></p>
+    <div class="ticket">
+      <div class="ticket-row"><span class="ticket-label">Pretendente</span><span class="ticket-val nome-ela">Você</span></div>
+      <div class="ticket-row"><span class="ticket-label">Cortejador</span><span class="ticket-val nome-ele">Ele</span></div>
+      <div class="ticket-row"><span class="ticket-label">Programa</span><span class="ticket-val" id="final-programa">—</span></div>
+      <div class="ticket-row"><span class="ticket-label">Status</span><span class="ticket-val status-ok">Confirmado 🟢</span></div>
+    </div>
+    <p class="contact-note"><span class="nome-ele">Ele</span> irá entrar em contato em breve para confirmar os detalhes. ✉️</p>
+    <p class="notif-ok" id="notif-ok">✅ Mensagem enviada! Ele já sabe 💌</p>
+  </div>
+
+</div>
+<script>
+  function cap(str) {
+    if (!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const NOME = cap(params.get('name')) || 'Você';
+  const NOME_ELE = cap(params.get('from')) || 'Ele';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.nome-ela').forEach(el => el.textContent = NOME);
+    document.querySelectorAll('.nome-ele').forEach(el => el.textContent = NOME_ELE);
+    // update surpresa card label dynamically
+    dateData.surpresa.label = 'Surpresa do ' + NOME_ELE;
+    dateData.surpresa.sub   = 'Ele já tem algo em mente. Só precisa confirmar a data e o resto fica por conta dele.';
+  });
+
+  let noClicks = 0, hintTimer = null;
+
+  const counterMsgs = [
+    'Hm, tentando escapar? 😏',
+    'O "não" tá com medo de você! 😄',
+    'Acho que ele não quer ser clicado...',
+    'Fugindo mais que mensagem no visto 👀',
+    'Corre não, volta aqui! 🏃',
+    'Isso é um sinal do universo 💫',
+    'O "não" pediu férias 🏖️',
+    'Deixa o coitado descansar e clica no sim! 😂',
+    'Quantas vezes? 👀',
+    'Ok, o "não" virou esquivo oficial 🤣',
+    'Insistência premiada com um encontro incrível 😍',
+    'Tá bom, você ganhou… agora clica no sim! 🎉',
+  ];
+
+  function overlaps(ax,ay,aw,ah,bx,by,bw,bh,pad){
+    return !(ax+aw+pad<bx||ax>bx+bw+pad||ay+ah+pad<by||ay>by+bh+pad);
+  }
+
+  function runAway() {
+    noClicks++;
+    document.getElementById('counter-label').textContent = counterMsgs[Math.min(noClicks-1, counterMsgs.length-1)];
+    const area=document.getElementById('btn-area'), noBtn=document.getElementById('btn-no'), yesBtn=document.getElementById('btn-yes');
+    const aW=area.offsetWidth, aH=area.offsetHeight, nW=noBtn.offsetWidth, nH=noBtn.offsetHeight;
+    const yW=yesBtn.offsetWidth, yH=yesBtn.offsetHeight, yL=(aW-yW)/2, yT=aH-yH;
+    let nx,ny,tries=0;
+    do { nx=Math.floor(Math.random()*Math.max(1,aW-nW)); ny=Math.floor(Math.random()*Math.max(1,aH-nH-yH-10)); tries++; }
+    while(overlaps(nx,ny,nW,nH,yL,yT,yW,yH,20)&&tries<80);
+    noBtn.style.left=nx+'px'; noBtn.style.top=ny+'px';
+  }
+
+  function spawnEmojis(emojis, count) {
+    const container=document.getElementById('floaters');
+    for(let i=0;i<count;i++){
+      setTimeout(()=>{
+        const el=document.createElement('div');
+        el.className='floating-emoji';
+        el.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+        el.style.left=(5+Math.random()*90)+'vw';
+        el.style.top=(20+Math.random()*60)+'vh';
+        el.style.fontSize=(22+Math.floor(Math.random()*22))+'px';
+        el.style.animationDuration=(1.4+Math.random()*0.8)+'s';
+        container.appendChild(el);
+        setTimeout(()=>el.remove(),2400);
+      },i*110);
+    }
+  }
+
+  function showGame() {
+    showScreen('game-screen');
+    hintTimer=setTimeout(()=>document.getElementById('hint-label').classList.add('visible'),15000);
+  }
+
+  function showSuccess() {
+    if(hintTimer) clearTimeout(hintTimer);
+    showScreen('success-screen');
+    spawnEmojis(['🎉','🎊','💘','✨','🥳','💕','🌹','💖'],18);
+    setInterval(()=>spawnEmojis(['🎉','🎊','💘','✨','💕'],6),2500);
+  }
+
+  function showDatePicker() { showScreen('datepicker-screen'); }
+
+  let selectedValue=null;
+  const dateData={
+    cafe:    {emoji:'☕', label:'Café ou Sorveteria',    sub:'Lugar sugerido: uma cafeteria aconchegante — boa conversa, sem pressa, perfeito pra se conhecer.'},
+    bar:     {emoji:'🍻', label:'Bar ou Boteco',         sub:'Lugar sugerido: um bar com música ao vivo e petisco — clima leve, risadas garantidas, sem cerimônia.'},
+    jantar:  {emoji:'🍝', label:'Jantar',                sub:'Lugar sugerido: um restaurante intimista — luz baixa, boa comida e papo que rende.'},
+    passeio: {emoji:'🌳', label:'Passeio ou Museu',      sub:'Lugar sugerido: um parque ou museu bacana — caminhar sem pressa, talvez um sorvete no caminho.'},
+    cinema:  {emoji:'🎬', label:'Cinema + bate-papo',    sub:'Lugar sugerido: cinema seguido de um bar próximo — filme bom e depois tempo pra trocar ideia de verdade.'},
+    surpresa:{emoji:'🎁', label:'Surpresa',              sub:'Ele já tem algo em mente. Só precisa confirmar a data e o resto fica por conta dele.'},
+  };
+
+  function selectDate(el, val) {
+    document.querySelectorAll('.date-card').forEach(c=>c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedValue=val;
+    document.getElementById('btn-confirmar').disabled=false;
+  }
+
+  function confirmDate() {
+    if(!selectedValue) return;
+    const d=dateData[selectedValue];
+    const surpresaLabel = 'Surpresa do ' + NOME_ELE;
+    document.getElementById('final-emoji').textContent=d.emoji;
+    document.getElementById('final-title').textContent='Ótima escolha, '+NOME+'! 💖';
+    document.getElementById('final-sub').textContent=d.sub;
+    document.getElementById('final-programa').textContent=selectedValue==='surpresa'?surpresaLabel:d.label;
+    showScreen('final-screen');
+    spawnEmojis(['💖','💕','❤️','✨','🌹','😍','💗','💓'],18);
+    setInterval(()=>spawnEmojis(['💖','💕','✨','🌹'],6),2500);
+    setTimeout(notificar,1000);
+  }
+
+  function notificar() {
+    const programa=document.getElementById('final-programa').textContent||'não especificado';
+    fetch('https://formspree.io/f/xwvjweob',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({
+        assunto:'💌 '+NOME+' aceitou o convite!',
+        mensagem:NOME+' aceitou o convite de '+NOME_ELE+' e escolheu: '+programa+'. Entra em contato pra combinar os detalhes!',
+        destino_escolhido:programa,
+        nome_dela:NOME,
+        nome_dele:NOME_ELE
+      })
+    })
+    .finally(()=>{
+      document.getElementById('notif-ok').style.display='block';
+    });
+  }
+
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+</script>
+</body>
+</html>
